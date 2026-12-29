@@ -14,7 +14,7 @@
     },
     "slug": {
       "type": "string",
-      "pattern": "^[a-z]{2,5}-[0-9]{3}[a-z]?$"
+      "pattern": "^[a-z]{2,5}-[0-9]{3}[a-z0-9-]*$"
     },
     "repo": {
       "type": "string",
