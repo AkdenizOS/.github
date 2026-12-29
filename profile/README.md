@@ -24,8 +24,8 @@
 Merhaba! Bu `AkdenizOS` GitHub organizasyonu, Akdeniz Üniversitesi Bilgisayar Mühendisliği bölümü öğrencileri için ders notları, örnek sınavlar, laboratuvar çalışmaları, projeler ve diğer faydalı akademik kaynakları bir araya getiren merkezi bir platformdur. Amacımız, öğrencilerin ders materyallerine kolayca erişmesini sağlamak ve birbirimizin akademik gelişimine katkıda bulunmaktır.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="stars-dark.svg">
-  <img src="stars.svg" alt="Combined star history for all public AkdenizOS repositories" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AkdenizOS/.github/star-charts/profile/stars-dark.svg">
+  <img src="https://raw.githubusercontent.com/AkdenizOS/.github/star-charts/profile/stars.svg" alt="Combined star history for all public AkdenizOS repositories" width="100%">
 </picture>
 
 ## 📑 İçindekiler

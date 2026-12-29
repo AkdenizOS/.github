@@ -1,7 +1,7 @@
 name: Update star history
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3 1 * *'
   workflow_dispatch:
 
 jobs:
@@ -10,14 +10,21 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - run: |
+          git fetch origin star-charts
+          if git cat-file -e FETCH_HEAD:profile/stars.json 2>/dev/null; then
+            git restore --source=FETCH_HEAD -- profile/stars.json
+          fi
       - run: python3 scripts/stars.py
         env:
           GH_TOKEN: ${{ github.token }}
       - run: |
-          git add profile/stars.svg profile/stars-dark.svg
+          git reset --mixed FETCH_HEAD
+          git add profile/stars.json profile/stars.svg profile/stars-dark.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'docs(profile): update star history'
-          git push
+          git push origin HEAD:star-charts
