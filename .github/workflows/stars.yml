@@ -10,13 +10,19 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 scripts/stars.py
+      - uses: actions/checkout@v6
 
       - run: |
           git fetch origin star-charts
+          if git cat-file -e FETCH_HEAD:profile/stars.json 2>/dev/null; then
+            git restore --source=FETCH_HEAD -- profile/stars.json
+          fi
+      - run: python3 scripts/stars.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
           git reset --mixed FETCH_HEAD
-          git add profile/stars.svg profile/stars-dark.svg
+          git add profile/stars.json profile/stars.svg profile/stars-dark.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
