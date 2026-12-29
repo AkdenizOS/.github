@@ -117,7 +117,8 @@ Because this organization hosts materials from many courses and technologies, pl
 - Remove personal/private data from shared files.
 - Include brief usage notes when uploading code projects.
 
-If a course repository already has its own style guide, follow that repository's rules first.
+- If a course repository already has its own style guide, follow that repository's rules first.
+- All course repositories follow the [AkdenizOS Course Standard (v2)](docs/COURSE-STANDARD.md). Before opening a PR on a course repo, validate with `tools/akdenizos_lec.py validate .`.
 
 ## Need Help?
 

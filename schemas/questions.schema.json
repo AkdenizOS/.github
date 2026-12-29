@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/AkdenizOS/.github/main/schemas/questions.schema.json",
+  "title": "AkdenizOS Unified Exam Archive & Question Bank (v2)",
+  "type": "object",
+  "required": ["version", "papers", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 2 },
+    "sources": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "attemptPrefix": {
+      "type": "string",
+      "description": "Prefix of source keys that count as exam/quiz attempts (e.g. 'deneme')"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" },
+          "exam": { "type": "string", "enum": ["vize", "final", "butunleme", "quiz", "practice"] },
+          "primary": { "type": "boolean" }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "category": { "type": "string" },
+          "lesson": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "file"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "term": { "type": "string" },
+          "exam": { "type": "string", "enum": ["vize", "final", "butunleme", "quiz", "practice", "other"] },
+          "file": { "type": "string", "minLength": 1 },
+          "solutionFile": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "topics"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+          "type": { "type": "string", "enum": ["mcq", "open"] },
+          "group": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "topics": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+          },
+          "exam": { "type": "string", "enum": ["vize", "final", "butunleme", "quiz", "practice"] },
+          "label": { "type": "string" },
+          "number": { "type": "string" },
+          "points": { "type": "number", "minimum": 0 },
+          "lang": { "type": "string", "enum": ["tr", "en"] },
+          "image": { "type": "string" },
+          "imageWidth": { "type": "integer", "minimum": 1 },
+          "imageHeight": { "type": "integer", "minimum": 1 },
+          "imageAlt": { "type": "string" },
+          "paper": { "type": "string" },
+          "summary": { "type": "string" },
+          "stem": { "type": "string" },
+          "stemHtml": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string" }
+          },
+          "answer": { "type": "integer", "minimum": 0 },
+          "why": { "type": "string" },
+          "hints": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "solution": { "type": "string" },
+          "solutionHtml": { "type": "string" },
+          "note": { "type": "string" },
+          "ref": { "type": "string" },
+          "sources": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

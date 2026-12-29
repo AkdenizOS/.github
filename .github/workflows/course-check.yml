@@ -1,0 +1,45 @@
+name: Course Standard Check
+
+on:
+  workflow_call:
+    inputs:
+      strict_root:
+        description: "Fail on non-standard files/folders in repo root"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout course repository
+        uses: actions/checkout@v4
+        with:
+          path: course
+
+      - name: Checkout AkdenizOS standard tools
+        uses: actions/checkout@v4
+        with:
+          repository: AkdenizOS/.github
+          ref: main
+          path: org-tools
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate course repository
+        run: |
+          if [ "${{ inputs.strict_root }}" = "true" ]; then
+            python3 org-tools/tools/akdenizos_lec.py validate course
+          else
+            python3 org-tools/tools/akdenizos_lec.py validate --allow-extra-root course
+          fi
+
+      - name: Verify search.json is up to date
+        run: |
+          cp course/search.json /tmp/search.before.json
+          python3 org-tools/tools/akdenizos_lec.py index course
+          diff -u /tmp/search.before.json course/search.json || (echo "search.json is stale — run akdenizos_lec.py index ." && exit 1)
