@@ -1,16 +1,20 @@
 import json
-import subprocess
+from urllib.request import Request, urlopen
 from datetime import date
 from collections import Counter
 from pathlib import Path
 
 
 def fetch(endpoint, media="application/vnd.github+json"):
-    data = subprocess.check_output([
-        "gh", "api", "--paginate", "--slurp", "-H", "Accept: " + media,
-        endpoint + "?per_page=100",
-    ])
-    return [item for page in json.loads(data) for item in page]
+    url = f"https://api.github.com/{endpoint}?per_page=100"
+    items = []
+    while url:
+        with urlopen(Request(url, headers={"Accept": media}), timeout=30) as response:
+            items.extend(json.load(response))
+            links = response.headers.get("Link", "").split(",")
+            url = next((link.split(">")[0].strip("< ") for link in links
+                        if 'rel="next"' in link), None)
+    return items
 
 
 def history():

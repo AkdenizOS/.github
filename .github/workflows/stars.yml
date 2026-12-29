@@ -12,12 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/stars.py
-        env:
-          GH_TOKEN: ${{ github.token }}
+
       - run: |
+          git fetch origin star-charts
+          git reset --mixed FETCH_HEAD
           git add profile/stars.svg profile/stars-dark.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'docs(profile): update star history'
-          git push
+          git push origin HEAD:star-charts
