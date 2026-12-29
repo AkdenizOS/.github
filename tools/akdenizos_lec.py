@@ -27,7 +27,7 @@ VALID_ITEM_KINDS = {"lesson", "note", "html-note", "questions", "file"}
 VALID_Q_EXAMS = {"vize", "final", "butunleme", "quiz", "practice"}
 VALID_PAPER_EXAMS = {"vize", "final", "butunleme", "quiz", "practice", "other"}
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
-COURSE_SLUG_RE = re.compile(r"^[a-z]{2,5}-[0-9]{3}[a-z]?$")
+COURSE_SLUG_RE = re.compile(r"^[a-z]{2,5}-[0-9]{3}[a-z0-9-]*$")
 COURSE_CODE_RE = re.compile(r"^[A-Z]{2,5} [0-9]{3}[A-Z]?$")
 QID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
 
