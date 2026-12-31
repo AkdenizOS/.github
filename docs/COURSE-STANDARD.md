@@ -78,6 +78,8 @@ Her öğe tek bir tür taşır ve ortak okuyucu buna göre açar:
 
 Aynı soru asla iki yere yazılmaz. Hem çoktan seçmeli havuz soruları (`type: "mcq"`), hem kırpılmış görselli klasik sınav soruları (`type: "open"`), hem de ham PDF sınav arşivi (`papers[]`) tek dosyada tutulur. Tam şema: `schemas/questions.schema.json`.
 
+Yeni sınavlar ve çözümler için [sınav ekleme adımlarını](EXAMS.md) uygula.
+
 ### Kademeli Zenginleştirme (PDF / Görsel vs. JSON)
 1. **Seviye 1 — Ham Arşiv:** Sınav PDF/fotoğrafı `exams/archive/` altına konur ve `papers[]` listesine eklenir. Anında Sınav Arşivi'nde görünür.
 2. **Seviye 2 — Kırpılmış Görsel + Konu Etiketi:** PDF'ten soru kırpılıp `exams/crops/<id>.webp` olarak kaydedilir ve `questions[]` içine `type: "open"`, `image`, `paper` (`exams/archive/...pdf#page=N`), `topics: ["<lesson-slug>"]` ve kısa `summary` eklenir. Metni baştan yazmadan bile konu bazlı filtreleme, arama ve ilgili ders sonunda otomatik listeleme çalışır.

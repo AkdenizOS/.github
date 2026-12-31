@@ -17,6 +17,7 @@ import json
 import pathlib
 import re
 import socketserver
+import subprocess
 import sys
 import unicodedata
 import urllib.parse
@@ -99,6 +100,36 @@ def item_page(item: dict) -> str:
 
 def split_file_ref(ref: str) -> str:
     return ref.split("#", 1)[0].split("?", 1)[0]
+
+
+def exam_changes(repo: pathlib.Path, base: str) -> list[str]:
+    """Check additions against the base tree without imposing a backfill on existing archives."""
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(repo), *args]).decode()
+
+    root = "exams/archive/"
+    old = set(git("ls-tree", "-r", "--name-only", "-z", base, "--", root).split("\0"))
+    current = set(git("ls-files", "-co", "--exclude-standard", "-z", "--", root).split("\0"))
+    added = {f for f in current - old if pathlib.Path(f).suffix.lower() in
+             {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx"}}
+    bank = repo / "exams/questions.json"
+    data = json.loads(bank.read_text(encoding="utf-8")) if bank.exists() else {}
+    linked = {split_file_ref(q["paper"]) for q in data.get("questions", []) if q.get("paper")}
+    errors = []
+    registered = set()
+    for paper in data.get("papers", []):
+        files = {paper.get("file"), paper.get("solutionFile")} - {None}
+        registered.update(files)
+        if not files.intersection(added):
+            continue
+        note = paper.get("note", "").strip()
+        if paper.get("solutionFile") and not note:
+            errors.append(f"{paper['id']}: describe the solution source in papers[].note")
+        if paper.get("file") not in linked and not re.match(r"Arşiv:\s*\S", note):
+            errors.append(f"{paper['id']}: link questions via paper or explain the exception in note (Arşiv: ...)")
+    for file in sorted(added - registered):
+        errors.append(f"{file}: register the exam or solution in papers[]")
+    return errors
 
 
 def validate_repo(repo_dir: pathlib.Path, strict_root: bool = True) -> tuple[list[str], list[str]]:
@@ -675,6 +706,8 @@ def main() -> int:
     p_val.add_argument("repos", nargs="+", type=pathlib.Path)
     p_val.add_argument("--allow-extra-root", action="store_true")
 
+    p_val.add_argument("--exam-base", help="Git revision before adding exam files")
+
     p_idx = sub.add_parser("index", help="Build search.json for one or more course repos")
     p_idx.add_argument("repos", nargs="+", type=pathlib.Path)
 
@@ -697,6 +730,8 @@ def main() -> int:
         total_err = 0
         for repo in args.repos:
             errs, warns = validate_repo(repo, strict_root=not args.allow_extra_root)
+            if args.exam_base and not errs:
+                errs.extend(exam_changes(repo, args.exam_base))
             print(f"=== {repo.name} ===")
             for w in warns:
                 print(f"  WARN: {w}")
